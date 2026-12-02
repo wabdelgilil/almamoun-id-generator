@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إصدار بطاقة موظف — المأمون العقارية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <img id="headerCompanyLogo" src="assets/company-logo.png" alt="شعار المأمون العقارية" class="header-logo-round">
+      <div class="header-titles">
+        <h1>إصدار بطاقات موظفي المأمون العقارية</h1>
+        <p>مقاس البطاقة المعتمد <strong>CR80 (53.98 × 85.60 مم)</strong> • جاهز للطباعة بدقة 300 DPI</p>
+      </div>
+    </div>
+    <button type="button" id="newEmployeeBtn" class="btn-header-reset">موظف جديد (مسح الحقول)</button>
+  </header>
+
+  <main class="workspace">
+    <!-- Controls Panel -->
+    <section class="controls-panel" aria-label="بيانات الموظف">
+      <form id="idCardForm" novalidate>
+        <!-- Photo Section -->
+        <div class="card-section">
+          <div class="section-heading">
+            <h2>١. الصورة الشخصية</h2>
+            <button type="button" id="resetPhotoBtn" class="btn-link" hidden>إزالة الصورة</button>
+          </div>
+
+          <div id="photoDropzone" class="photo-dropzone" role="button" tabindex="0" aria-label="رفع الصورة الشخصية للموظف">
+            <input type="file" id="photoInput" accept="image/*" hidden>
+            <div class="dropzone-content" id="dropzonePrompt">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <strong>اضغط لاختيار صورة الموظف</strong>
+              <span>أو اسحبها هنا • وبعد الرفع يمكنك سحبها بالماوس مباشرة على البطاقة</span>
+            </div>
+            <div class="dropzone-loaded" id="dropzoneLoaded" hidden>
+              <img id="photoThumb" alt="معاينة الصورة المرفوعة">
+              <div class="dropzone-loaded-info">
+                <strong id="photoFileName">تم تحميل الصورة</strong>
+                <span>اضغط لتغيير الصورة أو اسحبها داخل الإطار على البطاقة لضبطها</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-quick-options">
+            <div class="photo-shape-group" role="radiogroup" aria-label="شكل إطار الصورة">
+              <span class="quick-label">شكل الصورة:</span>
+              <label class="radio-chip">
+                <input type="radio" name="photoShape" value="square" checked>
+                <span>مربع</span>
+              </label>
+              <label class="radio-chip">
+                <input type="radio" name="photoShape" value="circle">
+                <span>دائري</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="crop-controls" id="cropControls" hidden>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="photoZoom">التكبير (Zoom)</label>
+                <span id="photoZoomVal" class="slider-val">100%</span>
+              </div>
+              <input type="range" id="photoZoom" min="100" max="260" value="100" step="1">
+            </div>
+            <div class="crop-footer">
+              <span class="crop-tip">اسحب الصورة بالماوس على البطاقة لتحريكها</span>
+              <button type="button" id="centerPhotoBtn" class="btn-ghost-sm">توسيط الصورة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Background & Vertical Position Controls -->
+        <div class="card-section compact-section">
+          <div class="section-heading">
+            <h2>٣. ضبط الخلفية وأماكن العناصر</h2>
+            <button type="button" id="resetPositionsBtn" class="btn-ghost-sm">إرجاع الافتراضي</button>
+          </div>
+          <div class="position-sliders">
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="bgOpacity">شفافية خلفية المبنى</label>
+                <span id="bgOpacityVal" class="slider-val">65%</span>
+              </div>
+              <input type="range" id="bgOpacity" min="0" max="100" value="65" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="photoPosY">ارتفاع الصورة الشخصية</label>
+                <span id="photoPosYVal" class="slider-val">478</span>
+              </div>
+              <input type="range" id="photoPosY" min="0" max="1011" value="478" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="namePosY">ارتفاع الاسم</label>
+                <span id="namePosYVal" class="slider-val">668</span>
+              </div>
+              <input type="range" id="namePosY" min="0" max="1011" value="668" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="titlePosY">ارتفاع المسمى الوظيفي</label>
+                <span id="titlePosYVal" class="slider-val">752</span>
+              </div>
+              <input type="range" id="titlePosY" min="0" max="1011" value="752" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="qrPosY">ارتفاع الـ QR Code</label>
+                <span id="qrPosYVal" class="slider-val">872</span>
+              </div>
+              <input type="range" id="qrPosY" min="0" max="1011" value="872" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="qrPosX">موضع الـ QR Code أفقياً</label>
+                <span id="qrPosXVal" class="slider-val">319</span>
+              </div>
+              <input type="range" id="qrPosX" min="0" max="638" value="319" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="nameSize">حجم الاسم</label>
+                <span id="nameSizeVal" class="slider-val">36</span>
+              </div>
+              <input type="range" id="nameSize" min="20" max="56" value="36" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="titleSize">حجم المسمى الوظيفي</label>
+                <span id="titleSizeVal" class="slider-val">25</span>
+              </div>
+              <input type="range" id="titleSize" min="14" max="42" value="25" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="qrSize">حجم الـ QR Code</label>
+                <span id="qrSizeVal" class="slider-val">128</span>
+              </div>
+              <input type="range" id="qrSize" min="70" max="220" value="128" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="companyLogoSize">حجم لوجو اليمين (المأمون)</label>
+                <span id="companyLogoSizeVal" class="slider-val">148</span>
+              </div>
+              <input type="range" id="companyLogoSize" min="70" max="220" value="148" step="1">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="partnerLogoSize">حجم لوجو الشمال</label>
+                <span id="partnerLogoSizeVal" class="slider-val">136</span>
+              </div>
+              <input type="range" id="partnerLogoSize" min="70" max="220" value="136" step="1">
+            </div>
+          </div>
+
+          <div class="color-controls-block">
+            <div class="color-grid">
+              <div class="color-item">
+                <label for="nameBgColor">خلفية الاسم</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="nameBgColor" value="#1d4990">
+                  <button type="button" class="btn-eyedropper" data-target="nameBgColor" title="التقاط لون من الشاشة" aria-label="التقاط لون خلفية الاسم من الشاشة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3m-5-1 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="color-item">
+                <label for="nameBorderColor">إطار الاسم</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="nameBorderColor" value="#a3c111">
+                  <button type="button" class="btn-eyedropper" data-target="nameBorderColor" title="التقاط لون من الشاشة" aria-label="التقاط لون إطار الاسم من الشاشة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3m-5-1 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="color-item">
+                <label for="titleBgColor">خلفية الوظيفة</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="titleBgColor" value="#4c1e3c">
+                  <button type="button" class="btn-eyedropper" data-target="titleBgColor" title="التقاط لون من الشاشة" aria-label="التقاط لون خلفية الوظيفة من الشاشة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3m-5-1 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="color-item">
+                <label for="titleBorderColor">إطار الوظيفة</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="titleBorderColor" value="#c28b67">
+                  <button type="button" class="btn-eyedropper" data-target="titleBorderColor" title="التقاط لون من الشاشة" aria-label="التقاط لون إطار الوظيفة من الشاشة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3m-5-1 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee Info Section -->
+        <div class="card-section">
+          <div class="section-heading">
+            <h2>٢. بيانات الموظف</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="empNameAr">الاسم الكامل (عربي)</label>
+              <input type="text" id="empNameAr" value="أحمد محمد عبد الله" placeholder="اكتب اسم الموظف" maxlength="42">
+            </div>
+
+            <div class="field full">
+              <label for="empNameEn">الاسم بالإنجليزية <span class="opt">(اختياري)</span></label>
+              <input type="text" id="empNameEn" value="" placeholder="اتركه فارغاً إذا لا تحتاجه" dir="ltr" maxlength="46">
+            </div>
+
+            <div class="field full">
+              <label for="empTitle">المسمى الوظيفي</label>
+              <input type="text" id="empTitle" value="مهندس معماري أول" placeholder="اكتب الوظيفة" maxlength="38">
+            </div>
+
+            <div class="field full">
+              <label for="empDept">القسم / الإدارة <span class="opt">(اختياري)</span></label>
+              <input type="text" id="empDept" value="" placeholder="اتركه فارغاً إذا لا تحتاجه" maxlength="38">
+            </div>
+
+            <div class="field full">
+              <label for="empPhone">رقم الموبايل <span class="opt">(لإنشاء QR Code حفظ الرقم تلقائياً)</span></label>
+              <input type="tel" id="empPhone" value="" placeholder="مثال: +201001234567 — اتركه فارغاً لإخفاء الـ QR" dir="ltr" maxlength="24">
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Preview & Export Stage -->
+    <aside class="preview-panel" aria-label="معاينة البطاقة والتصدير">
+      <div class="preview-sticky">
+        <div class="preview-header">
+          <div>
+            <h2>معاينة البطاقة</h2>
+            <p class="preview-hint">مقاس CR80 الطولي المعتمد للطباعة المباشرة</p>
+          </div>
+          <span class="dim-badge" dir="ltr">53.98 × 85.60 mm</span>
+        </div>
+
+        <div class="card-stage">
+          <div class="card-frame" id="cardFrame">
+            <canvas id="idCardCanvas" width="638" height="1011" aria-label="معاينة بطاقة الموظف"></canvas>
+          </div>
+        </div>
+
+        <div class="export-actions">
+          <button type="button" id="downloadPngBtn" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>تحميل PNG</span>
+          </button>
+
+          <button type="button" id="downloadJpgBtn" class="btn-primary btn-jpg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>تحميل JPG (للطباعة)</span>
+          </button>
+
+          <button type="button" id="downloadPdfBtn" class="btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 2v6h6M9 15h6M9 11h2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>تحميل PDF (CR80)</span>
+          </button>
+
+          <button type="button" id="printCardBtn" class="btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="6" y="14" width="12" height="8" rx="1"/>
+            </svg>
+            <span>طباعة مباشرة</span>
+          </button>
+        </div>
+
+        <div id="statusToast" class="status-toast" role="status" aria-live="polite" hidden></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Print-only exact CR80 sheet -->
+  <div class="print-only-sheet" aria-hidden="true">
+    <img id="printCardImage" alt="">
+  </div>
+
+  <script src="qrcode.min.js"></script>
+  <script src="assets-data.js?v=15"></script>
+  <script src="app.js?v=15"></script>
+</body>
+</html>
